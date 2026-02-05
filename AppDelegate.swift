@@ -322,6 +322,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         statusLabel.stringValue = "👀 请移开视线"
         statusLabel.textColor = NSColor.orange
+
+        // 锁定屏幕
+        lockScreen()
     }
 
     func endBreak() {
@@ -330,11 +333,28 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         statusLabel.stringValue = "👁 工作中"
         statusLabel.textColor = NSColor.systemGreen
 
+        // 唤醒屏幕
+        wakeScreen()
+
         if soundEnabled {
             NSSound(named: "Pop")?.play()
         }
 
         showNotification(title: "休息结束", body: "继续工作吧！😃")
+    }
+
+    func lockScreen() {
+        let task = Process()
+        task.launchPath = "/usr/bin/pmset"
+        task.arguments = ["displaysleepnow"]
+        try? task.run()
+    }
+
+    func wakeScreen() {
+        let task = Process()
+        task.launchPath = "/usr/bin/caffeinate"
+        task.arguments = ["-u", "-t", "1"]
+        try? task.run()
     }
 
     func showNotification(title: String, body: String) {
